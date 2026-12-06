@@ -33,6 +33,13 @@
         .resume-job-location { font-style: normal; font-size: 9.5pt; margin-bottom: 2px; text-align: right; }
         .resume-bullets { list-style-type: disc; padding-left: 20px; margin-top: 2px; margin-bottom: 4px; font-size: 9.5pt; }
         .resume-earlier { display: flex; justify-content: space-between; font-size: 9.5pt; margin-bottom: 2px; }
+        
+        /* ATS / Print Specific Overrides */
+        @media print {
+            body, html { width: 100%; height: 100%; background-color: white !important; }
+            #preview-panel { overflow: visible !important; display: block !important; }
+            #resume-document { width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen md:h-screen flex flex-col md:overflow-hidden">
@@ -121,13 +128,18 @@
         </div>
 
         <!-- RIGHT PANEL: The Live Preview -->
-        <div id="preview-panel" class="w-full md:flex-1 bg-slate-200 md:overflow-y-auto p-2 sm:p-4 md:p-8 flex justify-center page-container overflow-x-auto">
+        <div id="preview-panel" class="w-full md:flex-1 bg-slate-200 overflow-auto p-2 sm:p-4 md:p-8 flex flex-col items-center page-container">
             
-            <!-- A4 / Letter Paper Box -->
-            <div id="resume-document" class="bg-white shadow-2xl p-4 sm:p-8 md:p-10 w-full min-w-[320px] max-w-[850px] min-h-[auto] md:min-h-[1100px] resume-font text-black">
+            <div class="md:hidden text-xs text-slate-500 mb-2 font-medium bg-slate-200/80 px-3 py-1 rounded-full text-center">
+                <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                Swipe to pan document
+            </div>
+
+            <!-- A4 / Letter Paper Box (Fixed dimensions for ATS-friendly WYSIWYG wrapping) -->
+            <div id="resume-document" class="bg-white shadow-2xl p-8 sm:p-10 w-[816px] min-h-[1056px] shrink-0 mx-auto resume-font text-black">
                 
-                <!-- Header -->
-                <div id="p-name" class="resume-header">ANIRBAN MAITI</div>
+                <!-- Header (Semantic H1 for ATS) -->
+                <h1 id="p-name" class="resume-header">ANIRBAN MAITI</h1>
                 <div class="resume-contact">
                     <span id="p-location"></span> &nbsp;|&nbsp; 
                     <span id="p-phone"></span> &nbsp;|&nbsp; 
@@ -136,28 +148,28 @@
                 </div>
 
                 <!-- Profile -->
-                <div class="resume-section-title">EXECUTIVE PROFILE</div>
-                <div id="p-profile" class="resume-text text-justify"></div>
+                <h2 class="resume-section-title">EXECUTIVE PROFILE</h2>
+                <p id="p-profile" class="resume-text text-justify"></p>
 
                 <!-- Skills -->
-                <div class="resume-section-title">LEADERSHIP & TECHNICAL FOCUS</div>
-                <div id="p-skills" class="resume-text text-center"></div>
+                <h2 class="resume-section-title">LEADERSHIP & TECHNICAL FOCUS</h2>
+                <p id="p-skills" class="resume-text text-center"></p>
 
                 <!-- Experience -->
-                <div class="resume-section-title">PROFESSIONAL EXPERIENCE</div>
+                <h2 class="resume-section-title">PROFESSIONAL EXPERIENCE</h2>
                 <div id="p-experience"></div>
 
                 <!-- Earlier Career -->
-                <div class="resume-section-title">EARLIER CAREER</div>
+                <h2 class="resume-section-title">EARLIER CAREER</h2>
                 <div id="p-earlier"></div>
 
                 <!-- Education -->
-                <div class="resume-section-title">EDUCATION</div>
+                <h2 class="resume-section-title">EDUCATION</h2>
                 <div id="p-education"></div>
 
                 <!-- Certifications -->
-                <div class="resume-section-title">CERTIFICATIONS & LEADERSHIP DEVELOPMENT</div>
-                <div id="p-certs" class="resume-text text-center"></div>
+                <h2 class="resume-section-title">CERTIFICATIONS & LEADERSHIP DEVELOPMENT</h2>
+                <p id="p-certs" class="resume-text text-center"></p>
 
             </div>
         </div>
@@ -318,17 +330,23 @@
             document.getElementById('p-skills').innerText = resumeData.skills;
             document.getElementById('p-certs').innerText = resumeData.certs;
 
-            // Render Experience
+            // Render Experience (Semantic structure for ATS)
             const expHtml = resumeData.experience.map(job => {
                 const bulletHtml = job.bullets.split('\n').filter(b => b.trim() !== '').map(b => `<li>${b}</li>`).join('');
                 return `
-                    <div class="mb-3">
+                    <article class="mb-3">
                         <div class="resume-job-header">
-                            <div>${job.title}  |  ${job.company}  |  ${job.dates}</div>
+                            <div>
+                                <strong class="text-black">${job.title}</strong>
+                                <span class="font-normal mx-1">|</span>
+                                <span class="text-black">${job.company}</span>
+                                <span class="font-normal mx-1">|</span>
+                                <span>${job.dates}</span>
+                            </div>
                         </div>
                         <div class="resume-job-location">${job.location}</div>
                         <ul class="resume-bullets">${bulletHtml}</ul>
-                    </div>
+                    </article>
                 `;
             }).join('');
             document.getElementById('p-experience').innerHTML = expHtml;
@@ -337,9 +355,9 @@
             const earlierHtml = resumeData.earlier.split('\n').filter(line => line.trim() !== '').map(line => {
                 const parts = line.split('|');
                 if (parts.length > 1) {
-                    return `<div class="resume-earlier"><div>${parts[0].trim()}</div><div>${parts[1].trim()}</div></div>`;
+                    return `<article class="resume-earlier"><div><strong>${parts[0].trim()}</strong></div><div>${parts[1].trim()}</div></article>`;
                 }
-                return `<div class="resume-earlier"><div>${line.trim()}</div></div>`;
+                return `<article class="resume-earlier"><div><strong>${line.trim()}</strong></div></article>`;
             }).join('');
             document.getElementById('p-earlier').innerHTML = earlierHtml;
 
@@ -347,9 +365,9 @@
             const eduHtml = resumeData.education.split('\n').filter(line => line.trim() !== '').map(line => {
                 const parts = line.split('|');
                 if (parts.length > 1) {
-                    return `<div class="resume-earlier"><div>${parts[0].trim()}</div><div>${parts[1].trim()}</div></div>`;
+                    return `<article class="resume-earlier"><div><strong>${parts[0].trim()}</strong></div><div>${parts[1].trim()}</div></article>`;
                 }
-                return `<div class="resume-earlier"><div>${line.trim()}</div></div>`;
+                return `<article class="resume-earlier"><div><strong>${line.trim()}</strong></div></article>`;
             }).join('');
             document.getElementById('p-education').innerHTML = eduHtml;
         }
