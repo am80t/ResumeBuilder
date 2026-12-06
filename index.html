@@ -46,10 +46,20 @@
 
     <!-- Navbar -->
     <nav id="navbar" class="bg-slate-900 text-white shadow-md px-4 md:px-6 py-3 flex flex-col md:flex-row justify-between items-center z-10 shrink-0 gap-3 md:gap-0">
-        <div class="flex items-center space-x-2">
-            <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            <span class="text-lg font-bold">Compact Resume Builder</span>
-        </div>
+        
+        <!-- Brand Logo Integration -->
+        <a href="#" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+          <!-- Interactive custom image asset. Must be named logo.png and in the same GitHub folder -->
+          <img src="logo.png" alt="Resume Compactor Logo" class="h-9 w-auto object-contain md:h-11 md:block hidden" onerror="this.style.display='none'">
+          <!-- Small logo variation for compact mobile screens -->
+          <img src="logo.png" alt="Logo Icon" class="h-8 w-auto md:hidden block" onerror="this.style.display='none'">
+          
+          <div class="flex flex-col justify-center leading-none">
+            <span class="text-white font-extrabold text-base md:text-lg tracking-tight">RESUME</span>
+            <span class="text-emerald-400 font-bold text-xs md:text-sm tracking-widest uppercase">COMPACTOR</span>
+          </div>
+        </a>
+
         <div class="flex flex-wrap justify-center gap-2 md:gap-3">
             <button onclick="openImportModal()" class="bg-teal-600 hover:bg-teal-700 px-3 md:px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
                 <svg class="w-4 h-4 mr-1.5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -139,7 +149,7 @@
             <div id="resume-document" class="bg-white shadow-2xl p-8 sm:p-10 w-[816px] min-h-[1056px] shrink-0 mx-auto resume-font text-black">
                 
                 <!-- Header (Semantic H1 for ATS) -->
-                <h1 id="p-name" class="resume-header">ANIRBAN MAITI</h1>
+                <h1 id="p-name" class="resume-header">JANE DOE</h1>
                 <div class="resume-contact">
                     <span id="p-location"></span> &nbsp;|&nbsp; 
                     <span id="p-phone"></span> &nbsp;|&nbsp; 
@@ -224,7 +234,7 @@
         const appId = 'resume-builder-v1';
         let db, auth, currentUser;
 
-        // Default Template Data (Matches Anirban Maiti's Resume)
+        // Default Template Data
         let resumeData = {
             name: "JANE DOE",
             location: "San Francisco, CA",
