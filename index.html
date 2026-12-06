@@ -35,36 +35,36 @@
         .resume-earlier { display: flex; justify-content: space-between; font-size: 9.5pt; margin-bottom: 2px; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans h-screen flex flex-col overflow-hidden">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen md:h-screen flex flex-col md:overflow-hidden">
 
     <!-- Navbar -->
-    <nav id="navbar" class="bg-slate-900 text-white shadow-md px-6 py-3 flex justify-between items-center z-10 shrink-0">
+    <nav id="navbar" class="bg-slate-900 text-white shadow-md px-4 md:px-6 py-3 flex flex-col md:flex-row justify-between items-center z-10 shrink-0 gap-3 md:gap-0">
         <div class="flex items-center space-x-2">
             <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             <span class="text-lg font-bold">Compact Resume Builder</span>
         </div>
-        <div class="flex space-x-3">
-            <button onclick="openImportModal()" class="bg-teal-600 hover:bg-teal-700 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <div class="flex flex-wrap justify-center gap-2 md:gap-3">
+            <button onclick="openImportModal()" class="bg-teal-600 hover:bg-teal-700 px-3 md:px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1.5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 Auto-Fill (AI)
             </button>
-            <span id="save-status" class="text-slate-400 text-sm flex items-center mr-2"></span>
-            <button onclick="saveToCloud()" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+            <span id="save-status" class="text-slate-400 text-sm flex items-center hidden md:flex"></span>
+            <button onclick="saveToCloud()" class="bg-indigo-600 hover:bg-indigo-700 px-3 md:px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1.5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 Save to Cloud
             </button>
-            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 px-3 md:px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1.5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 Print / PDF
             </button>
         </div>
     </nav>
 
     <!-- Main Workspace -->
-    <div class="flex flex-1 overflow-hidden">
+    <div class="flex flex-col md:flex-row flex-1 md:overflow-hidden">
         
         <!-- LEFT PANEL: The Editor -->
-        <div id="editor-panel" class="w-1/3 bg-white border-r border-slate-200 overflow-y-auto p-6 shadow-xl z-0">
+        <div id="editor-panel" class="w-full md:w-1/3 bg-white border-b md:border-b-0 md:border-r border-slate-200 md:overflow-y-auto p-4 md:p-6 shadow-xl z-0">
             <h2 class="text-xl font-bold mb-6 text-slate-800">Edit Information</h2>
             
             <form id="resume-form" class="space-y-6">
@@ -121,10 +121,10 @@
         </div>
 
         <!-- RIGHT PANEL: The Live Preview -->
-        <div id="preview-panel" class="flex-1 bg-slate-200 overflow-y-auto p-8 flex justify-center page-container">
+        <div id="preview-panel" class="w-full md:flex-1 bg-slate-200 md:overflow-y-auto p-2 sm:p-4 md:p-8 flex justify-center page-container overflow-x-auto">
             
             <!-- A4 / Letter Paper Box -->
-            <div id="resume-document" class="bg-white shadow-2xl p-10 w-full max-w-[850px] min-h-[1100px] resume-font text-black">
+            <div id="resume-document" class="bg-white shadow-2xl p-4 sm:p-8 md:p-10 w-full min-w-[320px] max-w-[850px] min-h-[auto] md:min-h-[1100px] resume-font text-black">
                 
                 <!-- Header -->
                 <div id="p-name" class="resume-header">ANIRBAN MAITI</div>
