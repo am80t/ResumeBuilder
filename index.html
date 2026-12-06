@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compact Resume Builder</title>
+    
+    <!-- iOS & Android App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Resume Builder">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Print Styles - Hides the form and makes the resume full page */
+        @media print {
+            body { background-color: white !important; margin: 0; padding: 0; }
+            #editor-panel { display: none !important; }
+            #navbar { display: none !important; }
+            #preview-panel { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+            .page-container { padding: 0 !important; }
+            @page { size: letter; margin: 0.5in; }
+        }
+        
+        /* Resume Typography */
+        .resume-font { font-family: Arial, Helvetica, sans-serif; }
+        .resume-header { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 2px; }
+        .resume-contact { font-size: 9pt; text-align: center; margin-bottom: 12px; }
+        .resume-section-title { font-size: 10pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid black; margin-top: 12px; margin-bottom: 6px; padding-bottom: 2px; }
+        .resume-text { font-size: 9.5pt; line-height: 1.3; }
+        .resume-job-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 9.5pt; margin-top: 6px; }
+        .resume-job-location { font-style: normal; font-size: 9.5pt; margin-bottom: 2px; text-align: right; }
+        .resume-bullets { list-style-type: disc; padding-left: 20px; margin-top: 2px; margin-bottom: 4px; font-size: 9.5pt; }
+        .resume-earlier { display: flex; justify-content: space-between; font-size: 9.5pt; margin-bottom: 2px; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="bg-slate-900 text-white shadow-md px-6 py-3 flex justify-between items-center z-10 shrink-0">
+        <div class="flex items-center space-x-2">
+            <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span class="text-lg font-bold">Compact Resume Builder</span>
+        </div>
+        <div class="flex space-x-3">
+            <span id="save-status" class="text-slate-400 text-sm flex items-center mr-2"></span>
+            <button onclick="saveToCloud()" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                Save to Cloud
+            </button>
+            <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Print / PDF
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- LEFT PANEL: The Editor -->
+        <div id="editor-panel" class="w-1/3 bg-white border-r border-slate-200 overflow-y-auto p-6 shadow-xl z-0">
+            <h2 class="text-xl font-bold mb-6 text-slate-800">Edit Information</h2>
+            
+            <form id="resume-form" class="space-y-6">
+                <!-- Personal Info -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Personal Info</h3>
+                    <input type="text" id="f-name" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Full Name">
+                    <input type="text" id="f-location" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Location">
+                    <input type="text" id="f-phone" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Phone">
+                    <input type="text" id="f-email" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Email">
+                    <input type="text" id="f-linkedin" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="LinkedIn URL">
+                </div>
+
+                <!-- Executive Profile -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Executive Profile</h3>
+                    <textarea id="f-profile" rows="4" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Summary..."></textarea>
+                </div>
+
+                <!-- Tech Focus -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Leadership & Tech Focus</h3>
+                    <textarea id="f-skills" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Skill • Skill • Skill"></textarea>
+                </div>
+
+                <!-- Experience Editor (Dynamic) -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b pb-1">
+                        <h3 class="font-semibold text-indigo-600">Professional Experience</h3>
+                    </div>
+                    <div id="experience-editor-list" class="space-y-4"></div>
+                    <button type="button" onclick="addExperience()" class="text-sm text-indigo-600 font-semibold hover:text-indigo-800">+ Add Role</button>
+                </div>
+
+                <!-- Earlier Career -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Earlier Career</h3>
+                    <textarea id="f-earlier" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Role, Company | Dates (One per line)"></textarea>
+                </div>
+
+                <!-- Education -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Education</h3>
+                    <textarea id="f-education" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Degree — School | Dates (One per line)"></textarea>
+                </div>
+
+                <!-- Certifications -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-indigo-600 border-b pb-1">Certifications & Dev</h3>
+                    <textarea id="f-certs" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Cert 1 • Cert 2"></textarea>
+                </div>
+            </form>
+            <br><br>
+        </div>
+
+        <!-- RIGHT PANEL: The Live Preview -->
+        <div id="preview-panel" class="flex-1 bg-slate-200 overflow-y-auto p-8 flex justify-center page-container">
+            
+            <!-- A4 / Letter Paper Box -->
+            <div id="resume-document" class="bg-white shadow-2xl p-10 w-full max-w-[850px] min-h-[1100px] resume-font text-black">
+                
+                <!-- Header -->
+                <div id="p-name" class="resume-header">ANIRBAN MAITI</div>
+                <div class="resume-contact">
+                    <span id="p-location"></span> &nbsp;|&nbsp; 
+                    <span id="p-phone"></span> &nbsp;|&nbsp; 
+                    <span id="p-email"></span> &nbsp;|&nbsp; 
+                    <span id="p-linkedin"></span>
+                </div>
+
+                <!-- Profile -->
+                <div class="resume-section-title">EXECUTIVE PROFILE</div>
+                <div id="p-profile" class="resume-text text-justify"></div>
+
+                <!-- Skills -->
+                <div class="resume-section-title">LEADERSHIP & TECHNICAL FOCUS</div>
+                <div id="p-skills" class="resume-text text-center"></div>
+
+                <!-- Experience -->
+                <div class="resume-section-title">PROFESSIONAL EXPERIENCE</div>
+                <div id="p-experience"></div>
+
+                <!-- Earlier Career -->
+                <div class="resume-section-title">EARLIER CAREER</div>
+                <div id="p-earlier"></div>
+
+                <!-- Education -->
+                <div class="resume-section-title">EDUCATION</div>
+                <div id="p-education"></div>
+
+                <!-- Certifications -->
+                <div class="resume-section-title">CERTIFICATIONS & LEADERSHIP DEVELOPMENT</div>
+                <div id="p-certs" class="resume-text text-center"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic & Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Optional Firebase config if you want cloud save. Otherwise it runs in local memory!
+        const firebaseConfig = {
+            apiKey: "AIzaSyB4ElWYsR98SJwaJJuf-_S-292NlXBKfPE",
+            authDomain: "matchmaker-app80.firebaseapp.com",
+            projectId: "matchmaker-app80"
+        };
+        const appId = 'resume-builder-v1';
+        let db, auth, currentUser;
+
+        // Default Template Data (Matches Anirban Maiti's Resume)
+        let resumeData = {
+            name: "JANE DOE",
+            location: "San Francisco, CA",
+            phone: "(555) 123-4567",
+            email: "jane.doe@example.com",
+            linkedin: "linkedin.com/in/janedoe",
+            profile: "Innovative and results-driven technology leader with 15+ years of experience in enterprise software development, cloud infrastructure, and product strategy. Proven track record of leading cross-functional teams to deliver scalable SaaS solutions. Adept at driving operational excellence, navigating complex regulated environments, and fostering strategic partnerships to accelerate business growth.",
+            skills: "Product Strategy & Roadmaps  •  Enterprise SaaS Solutions  •  Cloud Architecture (AWS, GCP)  •  Cross-Functional Team Leadership  •  Agile / Scrum Methodologies  •  Operational Excellence  •  Client Relationship Management",
+            experience: [
+                {
+                    title: "Vice President of Product", company: "TechNova Solutions", dates: "Jan 2022–Present", location: "San Francisco, CA",
+                    bullets: "Lead product vision and global strategy for a suite of enterprise B2B SaaS applications, generating $50M+ in annual recurring revenue.\nManage a globally distributed team of 40+ product managers, engineers, and UX designers.\nSpearheaded the successful migration of legacy systems to a modern cloud-native architecture, reducing infrastructure costs by 25%."
+                },
+                {
+                    title: "Senior Director of Engineering", company: "CloudScale Inc.", dates: "Mar 2018–Dec 2021", location: "Seattle, WA",
+                    bullets: "Directed a department of 60+ engineers delivering high-availability cloud infrastructure and platform microservices.\nImproved system reliability from 99.9% to 99.99% through the implementation of robust SRE practices and automated CI/CD pipelines.\nPartnered with enterprise clients to customize platform security features to meet stringent compliance standards."
+                },
+                {
+                    title: "Director of Product Management", company: "DataSync Technologies", dates: "Aug 2014–Feb 2018", location: "Austin, TX",
+                    bullets: "Owned the complete product lifecycle for the flagship data analytics platform, growing the user base by 150% over three years.\nCollaborated closely with sales and marketing teams to define go-to-market strategies and drive product adoption.\nEstablished scalable agile processes, decreasing average time-to-market for new features by 30%."
+                }
+            ],
+            earlier: "Senior Software Engineer, InnovateTech  |  Jun 2010–Jul 2014\nSoftware Developer, Alpha Systems  |  Sep 2006–May 2010",
+            education: "Master of Business Administration (MBA) — WestCoast University | 2012–2014\nBachelor of Science in Computer Science — State Tech University | 2002–2006",
+            certs: "Certified Scrum Professional (CSP)  •  AWS Certified Solutions Architect   •  Executive Leadership Certificate, Tech Institute"
+        };
+
+        // UI BINDING
+        function bindInputs() {
+            const bind = (id, key) => {
+                const el = document.getElementById(id);
+                el.value = resumeData[key];
+                el.addEventListener('input', (e) => {
+                    resumeData[key] = e.target.value;
+                    renderPreview();
+                });
+            };
+
+            bind('f-name', 'name');
+            bind('f-location', 'location');
+            bind('f-phone', 'phone');
+            bind('f-email', 'email');
+            bind('f-linkedin', 'linkedin');
+            bind('f-profile', 'profile');
+            bind('f-skills', 'skills');
+            bind('f-earlier', 'earlier');
+            bind('f-education', 'education');
+            bind('f-certs', 'certs');
+            
+            renderExperienceEditor();
+            renderPreview();
+        }
+
+        // EXPERIENCE EDITOR BINDING
+        function renderExperienceEditor() {
+            const container = document.getElementById('experience-editor-list');
+            container.innerHTML = '';
+            
+            resumeData.experience.forEach((job, index) => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 p-3 rounded-lg border border-slate-200 relative";
+                
+                div.innerHTML = `
+                    <button onclick="removeExperience(${index})" class="absolute top-2 right-2 text-red-500 font-bold hover:text-red-700 text-xs">X</button>
+                    <input type="text" placeholder="Title" value="${job.title}" oninput="updateExp(${index}, 'title', this.value)" class="w-full text-sm font-bold bg-transparent outline-none mb-1">
+                    <input type="text" placeholder="Company" value="${job.company}" oninput="updateExp(${index}, 'company', this.value)" class="w-full text-xs bg-transparent outline-none mb-1">
+                    <div class="flex space-x-2 mb-2">
+                        <input type="text" placeholder="Dates" value="${job.dates}" oninput="updateExp(${index}, 'dates', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
+                        <input type="text" placeholder="Location" value="${job.location}" oninput="updateExp(${index}, 'location', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
+                    </div>
+                    <textarea rows="3" placeholder="Bullets (one per line)" oninput="updateExp(${index}, 'bullets', this.value)" class="w-full text-xs p-1 bg-white border rounded outline-none resize-y">${job.bullets}</textarea>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.updateExp = function(index, field, value) {
+            resumeData.experience[index][field] = value;
+            renderPreview();
+        };
+
+        window.addExperience = function() {
+            resumeData.experience.push({ title: "", company: "", dates: "", location: "", bullets: "" });
+            renderExperienceEditor();
+            renderPreview();
+        };
+
+        window.removeExperience = function(index) {
+            resumeData.experience.splice(index, 1);
+            renderExperienceEditor();
+            renderPreview();
+        };
+
+        // RENDER PREVIEW (The Magic PDF Engine)
+        function renderPreview() {
+            document.getElementById('p-name').innerText = resumeData.name.toUpperCase();
+            document.getElementById('p-location').innerText = resumeData.location;
+            document.getElementById('p-phone').innerText = resumeData.phone;
+            document.getElementById('p-email').innerText = resumeData.email;
+            document.getElementById('p-linkedin').innerText = resumeData.linkedin;
+            
+            document.getElementById('p-profile').innerText = resumeData.profile;
+            document.getElementById('p-skills').innerText = resumeData.skills;
+            document.getElementById('p-certs').innerText = resumeData.certs;
+
+            // Render Experience
+            const expHtml = resumeData.experience.map(job => {
+                const bulletHtml = job.bullets.split('\n').filter(b => b.trim() !== '').map(b => `<li>${b}</li>`).join('');
+                return `
+                    <div class="mb-3">
+                        <div class="resume-job-header">
+                            <div>${job.title}  |  ${job.company}  |  ${job.dates}</div>
+                        </div>
+                        <div class="resume-job-location">${job.location}</div>
+                        <ul class="resume-bullets">${bulletHtml}</ul>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('p-experience').innerHTML = expHtml;
+
+            // Render Earlier Career (Split by new line, align left and right by splitting on '|')
+            const earlierHtml = resumeData.earlier.split('\n').filter(line => line.trim() !== '').map(line => {
+                const parts = line.split('|');
+                if (parts.length > 1) {
+                    return `<div class="resume-earlier"><div>${parts[0].trim()}</div><div>${parts[1].trim()}</div></div>`;
+                }
+                return `<div class="resume-earlier"><div>${line.trim()}</div></div>`;
+            }).join('');
+            document.getElementById('p-earlier').innerHTML = earlierHtml;
+
+            // Render Education
+            const eduHtml = resumeData.education.split('\n').filter(line => line.trim() !== '').map(line => {
+                const parts = line.split('|');
+                if (parts.length > 1) {
+                    return `<div class="resume-earlier"><div>${parts[0].trim()}</div><div>${parts[1].trim()}</div></div>`;
+                }
+                return `<div class="resume-earlier"><div>${line.trim()}</div></div>`;
+            }).join('');
+            document.getElementById('p-education').innerHTML = eduHtml;
+        }
+
+        // FIREBASE CLOUD SAVE LOGIC
+        window.saveToCloud = async function() {
+            const statusEl = document.getElementById('save-status');
+            statusEl.innerText = "Saving...";
+            
+            if (!currentUser) {
+                statusEl.innerText = "Error: Database not connected.";
+                return;
+            }
+
+            try {
+                // strict path required: /artifacts/{appId}/users/{userId}/resumes
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'resumes', 'current');
+                await setDoc(docRef, resumeData);
+                statusEl.innerText = "Saved to Cloud ✅";
+                setTimeout(() => { statusEl.innerText = ""; }, 3000);
+            } catch (err) {
+                console.error(err);
+                statusEl.innerText = "Failed to save.";
+            }
+        };
+
+        // Initialize Everything
+        async function init() {
+            bindInputs();
+            
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                
+                const userCredential = await signInAnonymously(auth);
+                currentUser = userCredential.user;
+                
+                // Try to load existing save
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'resumes', 'current');
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    resumeData = docSnap.data();
+                    bindInputs(); // rebind with loaded data
+                }
+            } catch (e) {
+                console.warn("Firebase Auth bypassed. App will run in memory-only mode.", e);
+            }
+        }
+
+        // Start the engine
+        window.onload = init;
+    </script>
+</body>
+</html>
