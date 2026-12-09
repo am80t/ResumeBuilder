@@ -5,25 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Compact Resume Builder</title>
     
-    <!-- iOS & Android App Meta Tags -->
+    <!-- iOS & Android PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Resume Builder">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
     
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
     <style>
-        /* Print Styles - Hides the form and makes the resume full page */
-        @media print {
-            body { background-color: white !important; margin: 0; padding: 0; }
-            #editor-panel { display: none !important; }
-            #navbar { display: none !important; }
-            #preview-panel { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
-            .page-container { padding: 0 !important; }
-            @page { size: letter; margin: 0.5in; }
-        }
-        
-        /* Resume Typography */
+        /* Resume Typography (ATS-Friendly Standard Font) */
         .resume-font { font-family: Arial, Helvetica, sans-serif; }
         .resume-header { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 2px; }
         .resume-contact { font-size: 9pt; text-align: center; margin-bottom: 12px; }
@@ -33,33 +26,36 @@
         .resume-job-location { font-style: normal; font-size: 9.5pt; margin-bottom: 2px; text-align: right; }
         .resume-bullets { list-style-type: disc; padding-left: 20px; margin-top: 2px; margin-bottom: 4px; font-size: 9.5pt; }
         .resume-earlier { display: flex; justify-content: space-between; font-size: 9.5pt; margin-bottom: 2px; }
-        
-        /* ATS / Print Specific Overrides */
+
+        /* Print / PDF Styles - Hides UI chrome and formats clean Letter page */
         @media print {
-            body, html { width: 100%; height: 100%; background-color: white !important; }
-            #preview-panel { overflow: visible !important; display: block !important; }
+            body, html { width: 100%; height: 100%; background-color: white !important; margin: 0; padding: 0; }
+            #editor-panel, #navbar, #feedback-fab, #feedback-modal, #import-modal, #mobile-pan-hint { display: none !important; }
+            #preview-panel { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; overflow: visible !important; display: block !important; background: white !important; }
             #resume-document { width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+            .page-container { padding: 0 !important; }
+            @page { size: letter; margin: 0.5in; }
         }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen md:h-screen flex flex-col md:overflow-hidden">
 
-    <!-- Navbar -->
+    <!-- Navigation Bar -->
     <nav id="navbar" class="bg-slate-900 text-white shadow-md px-4 md:px-6 py-3 flex flex-col md:flex-row justify-between items-center z-10 shrink-0 gap-3 md:gap-0">
         
         <!-- Brand Logo Integration -->
         <a href="#" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
-          <!-- Interactive custom image asset. Must be named logo.png and in the same GitHub folder -->
-          <img src="logo.png" alt="Resume Compactor Logo" class="h-9 w-auto object-contain md:h-11 md:block hidden" onerror="this.style.display='none'">
-          <!-- Small logo variation for compact mobile screens -->
-          <img src="logo.png" alt="Logo Icon" class="h-8 w-auto md:hidden block" onerror="this.style.display='none'">
-          
-          <div class="flex flex-col justify-center leading-none">
-            <span class="text-white font-extrabold text-base md:text-lg tracking-tight">RESUME</span>
-            <span class="text-emerald-400 font-bold text-xs md:text-sm tracking-widest uppercase">COMPACTOR</span>
-          </div>
+            <!-- Place logo.png in the same GitHub folder as index.html -->
+            <img src="logo.png" alt="Resume Compactor Logo" class="h-9 w-auto object-contain md:h-11 md:block hidden" onerror="this.style.display='none'">
+            <img src="logo.png" alt="Logo Icon" class="h-8 w-auto md:hidden block" onerror="this.style.display='none'">
+            
+            <div class="flex flex-col justify-center leading-none">
+                <span class="text-white font-extrabold text-base md:text-lg tracking-tight">RESUME</span>
+                <span class="text-emerald-400 font-bold text-xs md:text-sm tracking-widest uppercase">COMPACTOR</span>
+            </div>
         </a>
 
+        <!-- Action Buttons -->
         <div class="flex flex-wrap justify-center gap-2 md:gap-3">
             <button onclick="openImportModal()" class="bg-teal-600 hover:bg-teal-700 px-3 md:px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
                 <svg class="w-4 h-4 mr-1.5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -84,27 +80,27 @@
         <div id="editor-panel" class="w-full md:w-1/3 bg-white border-b md:border-b-0 md:border-r border-slate-200 md:overflow-y-auto p-4 md:p-6 shadow-xl z-0">
             <h2 class="text-xl font-bold mb-6 text-slate-800">Edit Information</h2>
             
-            <form id="resume-form" class="space-y-6">
+            <form id="resume-form" class="space-y-6 pb-16">
                 <!-- Personal Info -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Personal Info</h3>
-                    <input type="text" id="f-name" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Full Name">
-                    <input type="text" id="f-location" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Location">
-                    <input type="text" id="f-phone" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Phone">
-                    <input type="text" id="f-email" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="Email">
-                    <input type="text" id="f-linkedin" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none" placeholder="LinkedIn URL">
+                    <input type="text" id="f-name" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Full Name">
+                    <input type="text" id="f-location" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Location">
+                    <input type="text" id="f-phone" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Phone">
+                    <input type="text" id="f-email" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Email">
+                    <input type="text" id="f-linkedin" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="LinkedIn URL">
                 </div>
 
                 <!-- Executive Profile -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Executive Profile</h3>
-                    <textarea id="f-profile" rows="4" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Summary..."></textarea>
+                    <textarea id="f-profile" rows="4" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none resize-y" placeholder="Summary..."></textarea>
                 </div>
 
                 <!-- Tech Focus -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Leadership & Tech Focus</h3>
-                    <textarea id="f-skills" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Skill • Skill • Skill"></textarea>
+                    <textarea id="f-skills" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none resize-y" placeholder="Skill • Skill • Skill"></textarea>
                 </div>
 
                 <!-- Experience Editor (Dynamic) -->
@@ -119,33 +115,32 @@
                 <!-- Earlier Career -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Earlier Career</h3>
-                    <textarea id="f-earlier" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Role, Company | Dates (One per line)"></textarea>
+                    <textarea id="f-earlier" rows="3" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none resize-y" placeholder="Role, Company | Dates (One per line)"></textarea>
                 </div>
 
                 <!-- Education -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Education</h3>
-                    <textarea id="f-education" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Degree — School | Dates (One per line)"></textarea>
+                    <textarea id="f-education" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none resize-y" placeholder="Degree — School | Dates (One per line)"></textarea>
                 </div>
 
                 <!-- Certifications -->
                 <div class="space-y-3">
                     <h3 class="font-semibold text-indigo-600 border-b pb-1">Certifications & Dev</h3>
-                    <textarea id="f-certs" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 outline-none resize-y" placeholder="Cert 1 • Cert 2"></textarea>
+                    <textarea id="f-certs" rows="2" class="w-full p-2 text-sm border rounded bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none resize-y" placeholder="Cert 1 • Cert 2"></textarea>
                 </div>
             </form>
-            <br><br>
         </div>
 
         <!-- RIGHT PANEL: The Live Preview -->
         <div id="preview-panel" class="w-full md:flex-1 bg-slate-200 overflow-auto p-2 sm:p-4 md:p-8 flex flex-col items-center page-container">
             
-            <div class="md:hidden text-xs text-slate-500 mb-2 font-medium bg-slate-200/80 px-3 py-1 rounded-full text-center">
+            <div id="mobile-pan-hint" class="md:hidden text-xs text-slate-500 mb-2 font-medium bg-slate-200/80 px-3 py-1 rounded-full text-center">
                 <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                 Swipe to pan document
             </div>
 
-            <!-- A4 / Letter Paper Box (Fixed dimensions for ATS-friendly WYSIWYG wrapping) -->
+            <!-- US Letter Paper Box (Fixed 816x1056px for ATS-friendly WYSIWYG wrapping) -->
             <div id="resume-document" class="bg-white shadow-2xl p-8 sm:p-10 w-[816px] min-h-[1056px] shrink-0 mx-auto resume-font text-black">
                 
                 <!-- Header (Semantic H1 for ATS) -->
@@ -219,93 +214,202 @@
         </div>
     </div>
 
+    <!-- Floating Feedback Button (App Suite Style) -->
+    <button id="feedback-fab" onclick="openFeedbackModal()" aria-label="Send Feedback" class="fixed bottom-5 right-5 z-40 bg-slate-900 hover:bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2 border border-slate-700 hover:scale-105 active:scale-95">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+        </svg>
+        <span class="text-sm font-semibold tracking-wide">Feedback</span>
+    </button>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Share Your Feedback</h3>
+                    <p class="text-xs text-slate-500">Help us improve Resume Compactor</p>
+                </div>
+                <button onclick="closeFeedbackModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Feedback Form View -->
+            <div id="feedback-form-view" class="p-5 space-y-4">
+                <!-- Category Pills -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Category</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setFeedbackCategory('General')" data-cat="General" class="fb-cat-btn py-2 px-2 text-xs font-semibold rounded-lg border bg-indigo-50 border-indigo-500 text-indigo-700 transition-colors">General</button>
+                        <button type="button" onclick="setFeedbackCategory('Feature')" data-cat="Feature" class="fb-cat-btn py-2 px-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">Feature Idea</button>
+                        <button type="button" onclick="setFeedbackCategory('Bug')" data-cat="Bug" class="fb-cat-btn py-2 px-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">Bug Report</button>
+                    </div>
+                </div>
+
+                <!-- Star Rating -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Experience Rating</label>
+                    <div id="feedback-stars" class="flex items-center gap-1">
+                        <button type="button" onclick="setFeedbackRating(1)" class="fb-star text-2xl text-amber-400 hover:scale-110 transition-transform" data-star="1">★</button>
+                        <button type="button" onclick="setFeedbackRating(2)" class="fb-star text-2xl text-amber-400 hover:scale-110 transition-transform" data-star="2">★</button>
+                        <button type="button" onclick="setFeedbackRating(3)" class="fb-star text-2xl text-amber-400 hover:scale-110 transition-transform" data-star="3">★</button>
+                        <button type="button" onclick="setFeedbackRating(4)" class="fb-star text-2xl text-amber-400 hover:scale-110 transition-transform" data-star="4">★</button>
+                        <button type="button" onclick="setFeedbackRating(5)" class="fb-star text-2xl text-amber-400 hover:scale-110 transition-transform" data-star="5">★</button>
+                    </div>
+                </div>
+
+                <!-- Message -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Details</label>
+                    <textarea id="feedback-message" rows="3" class="w-full p-3 text-sm border border-slate-200 rounded-xl bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500 resize-none" placeholder="What's working well, or what could be better?"></textarea>
+                </div>
+
+                <!-- Optional Contact -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Email (Optional)</label>
+                    <input type="email" id="feedback-email" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="you@example.com">
+                </div>
+
+                <div id="feedback-error" class="hidden text-red-600 text-xs font-semibold bg-red-50 p-2.5 rounded-lg"></div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeFeedbackModal()" class="px-4 py-2 text-sm text-slate-600 font-medium hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
+                    <button type="button" id="feedback-submit-btn" onclick="submitFeedback()" class="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-colors">Send Feedback</button>
+                </div>
+            </div>
+
+            <!-- Feedback Success View -->
+            <div id="feedback-success-view" class="hidden p-8 text-center space-y-3">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800">Thank you!</h4>
+                <p class="text-sm text-slate-600">Your feedback has been received and helps make this tool better for everyone.</p>
+                <button type="button" onclick="closeFeedbackModal()" class="mt-2 px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition-colors">Done</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Logic & Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Optional Firebase config if you want cloud save. Otherwise it runs in local memory!
-        const firebaseConfig = {
+        // =====================================
+        // FIREBASE CONFIGURATION
+        // =====================================
+        // Replace the fallback object with your own Firebase keys when hosting on GitHub Pages
+        const defaultFirebaseConfig = {
             apiKey: "AIzaSyB4ElWYsR98SJwaJJuf-_S-292NlXBKfPE",
             authDomain: "matchmaker-app80.firebaseapp.com",
-            projectId: "matchmaker-app80"
+            projectId: "matchmaker-app80",
+            storageBucket: "matchmaker-app80.firebasestorage.app",
+            messagingSenderId: "922196274261",
+            appId: "1:922196274261:web:8885d4f39def54c7c038dc"
         };
-        const appId = 'resume-builder-v1';
-        let db, auth, currentUser;
 
-        // Default Template Data
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'resume-builder-v1';
+
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+
+        // =====================================
+        // DEFAULT DUMMY RESUME DATA (JANE DOE)
+        // =====================================
         let resumeData = {
             name: "JANE DOE",
             location: "San Francisco, CA",
             phone: "(555) 123-4567",
             email: "jane.doe@example.com",
             linkedin: "linkedin.com/in/janedoe",
-            profile: "Innovative and results-driven technology leader with 15+ years of experience in enterprise software development, cloud infrastructure, and product strategy. Proven track record of leading cross-functional teams to deliver scalable SaaS solutions. Adept at driving operational excellence, navigating complex regulated environments, and fostering strategic partnerships to accelerate business growth.",
-            skills: "Product Strategy & Roadmaps  •  Enterprise SaaS Solutions  •  Cloud Architecture (AWS, GCP)  •  Cross-Functional Team Leadership  •  Agile / Scrum Methodologies  •  Operational Excellence  •  Client Relationship Management",
+            profile: "Results-driven technology and product executive with 15+ years of experience scaling enterprise SaaS platforms, cloud infrastructure, and global engineering organizations. Proven track record of leading multi-cloud transformations, launching compliant high-availability products, and aligning executive stakeholders around measurable business outcomes.",
+            skills: "Product Strategy & Roadmaps • Enterprise SaaS Platforms • Cloud Modernization (GCP, AWS, Azure) • Regulated & FedRAMP Environments • Global Team Leadership • Platform Reliability & SRE • Executive Customer Engagement • Agile / SAFe • Operational Excellence",
             experience: [
                 {
-                    title: "Vice President of Product", company: "TechNova Solutions", dates: "Jan 2022–Present", location: "San Francisco, CA",
-                    bullets: "Lead product vision and global strategy for a suite of enterprise B2B SaaS applications, generating $50M+ in annual recurring revenue.\nManage a globally distributed team of 40+ product managers, engineers, and UX designers.\nSpearheaded the successful migration of legacy systems to a modern cloud-native architecture, reducing infrastructure costs by 25%."
+                    title: "VP of Product Management",
+                    company: "Acme Cloud Systems",
+                    dates: "Jan 2022–Present",
+                    location: "San Francisco, CA",
+                    bullets: "Own product vision, portfolio strategy, and multi-year roadmaps for flagship enterprise cloud offerings.\nLead a global organization of 30+ product managers, cloud architects, and compliance specialists across North America and Europe.\nLaunched sovereign-ready multi-tenant platform capabilities, growing regulated-sector ARR by 40% year-over-year."
                 },
                 {
-                    title: "Senior Director of Engineering", company: "CloudScale Inc.", dates: "Mar 2018–Dec 2021", location: "Seattle, WA",
-                    bullets: "Directed a department of 60+ engineers delivering high-availability cloud infrastructure and platform microservices.\nImproved system reliability from 99.9% to 99.99% through the implementation of robust SRE practices and automated CI/CD pipelines.\nPartnered with enterprise clients to customize platform security features to meet stringent compliance standards."
+                    title: "Senior Director, Core Platform Engineering",
+                    company: "Acme Cloud Systems",
+                    dates: "Jun 2018–Dec 2021",
+                    location: "San Francisco, CA",
+                    bullets: "Directed a 45-person cross-functional organization spanning backend engineering, architecture, and technical program management.\nStandardized microservices architecture and CI/CD pipelines, accelerating quarterly release velocity by 30%.\nLed migration of 40+ mission-critical workloads to Google Cloud, cutting annual infrastructure spend by 32%."
                 },
                 {
-                    title: "Director of Product Management", company: "DataSync Technologies", dates: "Aug 2014–Feb 2018", location: "Austin, TX",
-                    bullets: "Owned the complete product lifecycle for the flagship data analytics platform, growing the user base by 150% over three years.\nCollaborated closely with sales and marketing teams to define go-to-market strategies and drive product adoption.\nEstablished scalable agile processes, decreasing average time-to-market for new features by 30%."
+                    title: "Director, Cloud Reliability & Operations",
+                    company: "Globex Technologies",
+                    dates: "May 2014–May 2018",
+                    location: "Austin, TX",
+                    bullets: "Managed 25+ site reliability engineers and incident commanders supporting 99.95% uptime across global SaaS deployments.\nRedesigned proactive alerting and triage workflows, reducing mean-time-to-resolution (MTTR) by 65%."
                 }
             ],
-            earlier: "Senior Software Engineer, InnovateTech  |  Jun 2010–Jul 2014\nSoftware Developer, Alpha Systems  |  Sep 2006–May 2010",
-            education: "Master of Business Administration (MBA) — WestCoast University | 2012–2014\nBachelor of Science in Computer Science — State Tech University | 2002–2006",
-            certs: "Certified Scrum Professional (CSP)  •  AWS Certified Solutions Architect   •  Executive Leadership Certificate, Tech Institute"
+            earlier: "Senior Engineering Manager, Initech Corp | Apr 2011–Apr 2014\nLead Software Engineer, Stark Digital | Jun 2008–Mar 2011",
+            education: "MBA, Technology Management — Pacific Business School | 2010–2012\nB.S., Computer Science — State University of Engineering | 2004–2008",
+            certs: "AWS Certified Solutions Architect • SAFe 6 Product Owner/Product Manager • Executive Leadership Program, Stanford GSB • Six Sigma Green Belt"
         };
 
-        // UI BINDING
+        // =====================================
+        // FORM BINDING & LIVE EDITOR LOGIC
+        // =====================================
         function bindInputs() {
-            const bind = (id, key) => {
+            const fields = [
+                { id: 'f-name', key: 'name' },
+                { id: 'f-location', key: 'location' },
+                { id: 'f-phone', key: 'phone' },
+                { id: 'f-email', key: 'email' },
+                { id: 'f-linkedin', key: 'linkedin' },
+                { id: 'f-profile', key: 'profile' },
+                { id: 'f-skills', key: 'skills' },
+                { id: 'f-earlier', key: 'earlier' },
+                { id: 'f-education', key: 'education' },
+                { id: 'f-certs', key: 'certs' }
+            ];
+
+            fields.forEach(({ id, key }) => {
                 const el = document.getElementById(id);
-                el.value = resumeData[key];
-                el.addEventListener('input', (e) => {
+                if (!el) return;
+                el.value = resumeData[key] || '';
+                el.oninput = (e) => {
                     resumeData[key] = e.target.value;
                     renderPreview();
-                });
-            };
+                };
+            });
 
-            bind('f-name', 'name');
-            bind('f-location', 'location');
-            bind('f-phone', 'phone');
-            bind('f-email', 'email');
-            bind('f-linkedin', 'linkedin');
-            bind('f-profile', 'profile');
-            bind('f-skills', 'skills');
-            bind('f-earlier', 'earlier');
-            bind('f-education', 'education');
-            bind('f-certs', 'certs');
-            
             renderExperienceEditor();
             renderPreview();
         }
 
-        // EXPERIENCE EDITOR BINDING
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
         function renderExperienceEditor() {
             const container = document.getElementById('experience-editor-list');
             container.innerHTML = '';
-            
+
             resumeData.experience.forEach((job, index) => {
                 const div = document.createElement('div');
-                div.className = "bg-slate-50 p-3 rounded-lg border border-slate-200 relative";
-                
+                div.className = 'p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 relative';
                 div.innerHTML = `
-                    <button onclick="removeExperience(${index})" class="absolute top-2 right-2 text-red-500 font-bold hover:text-red-700 text-xs">X</button>
-                    <input type="text" placeholder="Title" value="${job.title}" oninput="updateExp(${index}, 'title', this.value)" class="w-full text-sm font-bold bg-transparent outline-none mb-1">
-                    <input type="text" placeholder="Company" value="${job.company}" oninput="updateExp(${index}, 'company', this.value)" class="w-full text-xs bg-transparent outline-none mb-1">
-                    <div class="flex space-x-2 mb-2">
-                        <input type="text" placeholder="Dates" value="${job.dates}" oninput="updateExp(${index}, 'dates', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
-                        <input type="text" placeholder="Location" value="${job.location}" oninput="updateExp(${index}, 'location', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
+                    <div class="flex justify-between items-center gap-2">
+                        <input type="text" placeholder="Job Title" value="${escapeAttr(job.title)}" oninput="updateExp(${index}, 'title', this.value)" class="w-full text-sm font-semibold bg-transparent outline-none border-b border-slate-300">
+                        <button type="button" onclick="removeExperience(${index})" class="text-xs text-red-500 hover:text-red-700 font-semibold shrink-0">Remove</button>
                     </div>
-                    <textarea rows="3" placeholder="Bullets (one per line)" oninput="updateExp(${index}, 'bullets', this.value)" class="w-full text-xs p-1 bg-white border rounded outline-none resize-y">${job.bullets}</textarea>
+                    <input type="text" placeholder="Company" value="${escapeAttr(job.company)}" oninput="updateExp(${index}, 'company', this.value)" class="w-full text-xs bg-transparent outline-none border-b border-slate-300">
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Dates" value="${escapeAttr(job.dates)}" oninput="updateExp(${index}, 'dates', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
+                        <input type="text" placeholder="Location" value="${escapeAttr(job.location)}" oninput="updateExp(${index}, 'location', this.value)" class="w-1/2 text-xs bg-transparent outline-none border-b border-slate-300">
+                    </div>
+                    <textarea rows="3" placeholder="Bullets (one per line)" oninput="updateExp(${index}, 'bullets', this.value)" class="w-full text-xs p-1.5 bg-white border rounded outline-none resize-y">${job.bullets || ''}</textarea>
                 `;
                 container.appendChild(div);
             });
@@ -328,41 +432,43 @@
             renderPreview();
         };
 
-        // RENDER PREVIEW (The Magic PDF Engine)
+        // =====================================
+        // RENDER LIVE ATS-FRIENDLY PREVIEW
+        // =====================================
         function renderPreview() {
-            document.getElementById('p-name').innerText = resumeData.name.toUpperCase();
-            document.getElementById('p-location').innerText = resumeData.location;
-            document.getElementById('p-phone').innerText = resumeData.phone;
-            document.getElementById('p-email').innerText = resumeData.email;
-            document.getElementById('p-linkedin').innerText = resumeData.linkedin;
+            document.getElementById('p-name').innerText = (resumeData.name || '').toUpperCase();
+            document.getElementById('p-location').innerText = resumeData.location || '';
+            document.getElementById('p-phone').innerText = resumeData.phone || '';
+            document.getElementById('p-email').innerText = resumeData.email || '';
+            document.getElementById('p-linkedin').innerText = resumeData.linkedin || '';
             
-            document.getElementById('p-profile').innerText = resumeData.profile;
-            document.getElementById('p-skills').innerText = resumeData.skills;
-            document.getElementById('p-certs').innerText = resumeData.certs;
+            document.getElementById('p-profile').innerText = resumeData.profile || '';
+            document.getElementById('p-skills').innerText = resumeData.skills || '';
+            document.getElementById('p-certs').innerText = resumeData.certs || '';
 
             // Render Experience (Semantic structure for ATS)
-            const expHtml = resumeData.experience.map(job => {
-                const bulletHtml = job.bullets.split('\n').filter(b => b.trim() !== '').map(b => `<li>${b}</li>`).join('');
+            const expHtml = (resumeData.experience || []).map(job => {
+                const bulletHtml = (job.bullets || '').split('\n').filter(b => b.trim() !== '').map(b => `<li>${b}</li>`).join('');
                 return `
                     <article class="mb-3">
                         <div class="resume-job-header">
                             <div>
-                                <strong class="text-black">${job.title}</strong>
+                                <strong class="text-black">${job.title || ''}</strong>
                                 <span class="font-normal mx-1">|</span>
-                                <span class="text-black">${job.company}</span>
+                                <span class="text-black">${job.company || ''}</span>
                                 <span class="font-normal mx-1">|</span>
-                                <span>${job.dates}</span>
+                                <span>${job.dates || ''}</span>
                             </div>
                         </div>
-                        <div class="resume-job-location">${job.location}</div>
+                        <div class="resume-job-location">${job.location || ''}</div>
                         <ul class="resume-bullets">${bulletHtml}</ul>
                     </article>
                 `;
             }).join('');
             document.getElementById('p-experience').innerHTML = expHtml;
 
-            // Render Earlier Career (Split by new line, align left and right by splitting on '|')
-            const earlierHtml = resumeData.earlier.split('\n').filter(line => line.trim() !== '').map(line => {
+            // Render Earlier Career
+            const earlierHtml = (resumeData.earlier || '').split('\n').filter(line => line.trim() !== '').map(line => {
                 const parts = line.split('|');
                 if (parts.length > 1) {
                     return `<article class="resume-earlier"><div><strong>${parts[0].trim()}</strong></div><div>${parts[1].trim()}</div></article>`;
@@ -372,7 +478,7 @@
             document.getElementById('p-earlier').innerHTML = earlierHtml;
 
             // Render Education
-            const eduHtml = resumeData.education.split('\n').filter(line => line.trim() !== '').map(line => {
+            const eduHtml = (resumeData.education || '').split('\n').filter(line => line.trim() !== '').map(line => {
                 const parts = line.split('|');
                 if (parts.length > 1) {
                     return `<article class="resume-earlier"><div><strong>${parts[0].trim()}</strong></div><div>${parts[1].trim()}</div></article>`;
@@ -395,8 +501,16 @@
             document.getElementById('import-error').classList.add('hidden');
         };
 
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i <= retries; i++) {
+                const response = await fetch(url, options);
+                if (response.ok || i === retries) return response;
+                await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+            }
+        }
+
         window.processImport = async function() {
-            const text = document.getElementById('import-text').value;
+            const text = document.getElementById('import-text').value.trim();
             const userKey = document.getElementById('import-api-key').value.trim();
             const btn = document.getElementById('import-btn');
             const errorMsg = document.getElementById('import-error');
@@ -412,7 +526,7 @@
             btn.innerText = "Parsing with AI...";
             btn.disabled = true;
 
-            const apiKey = userKey || ""; // Empty string allows Canvas to auto-inject during testing
+            const apiKey = userKey || "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
             const payload = {
@@ -454,7 +568,7 @@
             };
 
             try {
-                const response = await fetch(apiUrl, {
+                const response = await fetchWithBackoff(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -467,11 +581,10 @@
                     const jsonString = result.candidates[0].content.parts[0].text;
                     const parsedData = JSON.parse(jsonString);
                     
-                    // Merge new data into existing resumeData
                     resumeData = { ...resumeData, ...parsedData };
-                    if (!resumeData.experience) resumeData.experience = [];
+                    if (!Array.isArray(resumeData.experience)) resumeData.experience = [];
                     
-                    bindInputs(); // Refresh the UI with new data
+                    bindInputs();
                     closeImportModal();
                 }
             } catch (err) {
@@ -484,18 +597,112 @@
             }
         };
 
+        // =====================================
+        // FLOATING FEEDBACK LOGIC (APP SUITE)
+        // =====================================
+        let feedbackState = {
+            category: 'General',
+            rating: 5
+        };
+
+        window.openFeedbackModal = function() {
+            document.getElementById('feedback-modal').classList.remove('hidden');
+            document.getElementById('feedback-form-view').classList.remove('hidden');
+            document.getElementById('feedback-success-view').classList.add('hidden');
+            document.getElementById('feedback-error').classList.add('hidden');
+        };
+
+        window.closeFeedbackModal = function() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('feedback-message').value = '';
+            document.getElementById('feedback-email').value = '';
+            document.getElementById('feedback-error').classList.add('hidden');
+        };
+
+        window.setFeedbackCategory = function(category) {
+            feedbackState.category = category;
+            document.querySelectorAll('.fb-cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'fb-cat-btn py-2 px-2 text-xs font-semibold rounded-lg border bg-indigo-50 border-indigo-500 text-indigo-700 transition-colors';
+                } else {
+                    btn.className = 'fb-cat-btn py-2 px-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors';
+                }
+            });
+        };
+
+        window.setFeedbackRating = function(rating) {
+            feedbackState.rating = rating;
+            document.querySelectorAll('.fb-star').forEach(star => {
+                const val = parseInt(star.dataset.star, 10);
+                if (val <= rating) {
+                    star.classList.remove('text-slate-300');
+                    star.classList.add('text-amber-400');
+                } else {
+                    star.classList.remove('text-amber-400');
+                    star.classList.add('text-slate-300');
+                }
+            });
+        };
+
+        window.submitFeedback = async function() {
+            const message = document.getElementById('feedback-message').value.trim();
+            const email = document.getElementById('feedback-email').value.trim();
+            const errorEl = document.getElementById('feedback-error');
+            const submitBtn = document.getElementById('feedback-submit-btn');
+
+            errorEl.classList.add('hidden');
+
+            if (!message) {
+                errorEl.innerText = "Please enter a brief message before sending.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            submitBtn.innerText = "Sending...";
+            submitBtn.disabled = true;
+
+            try {
+                if (!currentUser || !db) {
+                    throw new Error("Database connection not ready.");
+                }
+
+                const feedbackRef = collection(db, 'artifacts', appId, 'public', 'data', 'feedback');
+                await addDoc(feedbackRef, {
+                    app: 'Compact Resume Builder',
+                    category: feedbackState.category,
+                    rating: feedbackState.rating,
+                    message: message,
+                    email: email || 'Anonymous',
+                    userId: currentUser.uid,
+                    userAgent: navigator.userAgent,
+                    submittedAt: new Date().toISOString()
+                });
+
+                document.getElementById('feedback-form-view').classList.add('hidden');
+                document.getElementById('feedback-success-view').classList.remove('hidden');
+            } catch (err) {
+                console.error("Feedback submission error:", err);
+                errorEl.innerText = "Could not send feedback right now. Please try again in a moment.";
+                errorEl.classList.remove('hidden');
+            } finally {
+                submitBtn.innerText = "Send Feedback";
+                submitBtn.disabled = false;
+            }
+        };
+
+        // =====================================
         // FIREBASE CLOUD SAVE LOGIC
+        // =====================================
         window.saveToCloud = async function() {
             const statusEl = document.getElementById('save-status');
             statusEl.innerText = "Saving...";
             
-            if (!currentUser) {
+            if (!currentUser || !db) {
                 statusEl.innerText = "Error: Database not connected.";
                 return;
             }
 
             try {
-                // strict path required: /artifacts/{appId}/users/{userId}/resumes
                 const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'resumes', 'current');
                 await setDoc(docRef, resumeData);
                 statusEl.innerText = "Saved to Cloud ✅";
@@ -506,7 +713,9 @@
             }
         };
 
-        // Initialize Everything
+        // =====================================
+        // INITIALIZE APP & AUTH
+        // =====================================
         async function init() {
             bindInputs();
             
@@ -515,22 +724,26 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
                 
-                const userCredential = await signInAnonymously(auth);
+                let userCredential;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    userCredential = await signInAnonymously(auth);
+                }
                 currentUser = userCredential.user;
                 
-                // Try to load existing save
+                // Attempt to restore user's saved resume
                 const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'resumes', 'current');
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     resumeData = docSnap.data();
-                    bindInputs(); // rebind with loaded data
+                    bindInputs();
                 }
             } catch (e) {
                 console.warn("Firebase Auth bypassed. App will run in memory-only mode.", e);
             }
         }
 
-        // Start the engine
         window.onload = init;
     </script>
 </body>
