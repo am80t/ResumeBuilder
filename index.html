@@ -10,7 +10,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Resume Builder">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#ff6b35">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -37,6 +39,81 @@
             @page { size: letter; margin: 0.5in; }
         }
     </style>
+
+    <style id="aw-spark-theme">
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif !important;
+            background: radial-gradient(circle at top left, #fff3dc 0%, #fff9f0 45%, #eefcf9 100%) !important;
+            color: #1f2937 !important;
+        }
+        #navbar {
+            background: linear-gradient(135deg, #ffffff 0%, #fff6e8 100%) !important;
+            color: #1f2937 !important;
+            border-bottom: 2px solid #f1e4d1 !important;
+            box-shadow: 0 6px 20px rgba(31, 41, 55, 0.06) !important;
+        }
+        #navbar img {
+            display: none !important;
+        }
+        #navbar span.text-white {
+            color: #e85520 !important;
+            font-size: 1.25rem !important;
+        }
+        #navbar span.text-emerald-400 {
+            color: #0d9488 !important;
+        }
+        #navbar #save-status {
+            color: #4b5563 !important;
+        }
+        #navbar button {
+            background: #fff9f0 !important;
+            color: #1f2937 !important;
+            border: 1.5px solid #f1e4d1 !important;
+            border-radius: 12px !important;
+            font-weight: 700 !important;
+        }
+        #navbar button:hover {
+            border-color: #ff6b35 !important;
+            background: #fff3dc !important;
+        }
+        #editor-panel {
+            background: #ffffff !important;
+            border-color: #f1e4d1 !important;
+        }
+        #editor-panel h3.text-indigo-600 {
+            color: #e85520 !important;
+            border-color: #f1e4d1 !important;
+        }
+        #editor-panel input, #editor-panel textarea {
+            background-color: #fff9f0 !important;
+            border: 1.5px solid #f1e4d1 !important;
+            border-radius: 10px !important;
+        }
+        #experience-editor-list > div {
+            background-color: #fffbeb !important;
+            border: 1.5px solid #fde68a !important;
+            border-radius: 14px !important;
+        }
+        #preview-panel {
+            background: radial-gradient(circle at top left, #fff3dc 0%, #fff9f0 45%, #eefcf9 100%) !important;
+        }
+        #resume-document {
+            border: 2px solid #f1e4d1 !important;
+            border-radius: 8px !important;
+        }
+        #feedback-fab {
+            left: 16px !important;
+            right: auto !important;
+            bottom: 16px !important;
+            background: #1f2937 !important;
+            border: 1.5px solid #374151 !important;
+        }
+        @media print {
+            body, #preview-panel { background: #fff !important; }
+            #resume-document { border: none !important; border-radius: 0 !important; }
+        }
+    </style>
+
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen md:h-screen flex flex-col md:overflow-hidden">
 
