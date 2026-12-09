@@ -1,5 +1,4 @@
-Compact Resume Builder
+# ResumeBuilder
 
-An app that will help user create a formatted compact resume 
-
-URL: https://am80t.github.io/ResumeBuilder/
+ATS-friendly Compact Resume Builder with warm theme.
+Live URL: `https://am80t.github.io/ResumeBuilder/`
