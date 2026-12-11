@@ -114,8 +114,6 @@
         }
     </style>
 
-  <link rel="stylesheet" href="https://am80t.github.io/AppSuite/suite-theme.css" />
-  <script defer src="https://am80t.github.io/AppSuite/suite-shell.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen md:h-screen flex flex-col md:overflow-hidden">
 
@@ -721,11 +719,10 @@
             });
         };
 
-        window.submitFeedback = async function() {
+        window.submitFeedback = function() {
             const message = document.getElementById('feedback-message').value.trim();
             const email = document.getElementById('feedback-email').value.trim();
             const errorEl = document.getElementById('feedback-error');
-            const submitBtn = document.getElementById('feedback-submit-btn');
 
             errorEl.classList.add('hidden');
 
@@ -735,36 +732,17 @@
                 return;
             }
 
-            submitBtn.innerText = "Sending...";
-            submitBtn.disabled = true;
+            const subject = `[${feedbackState.category}] ResumeBuilder (${feedbackState.rating}/5)`;
+            const body = email ? `${message}\n\nReply to: ${email}` : message;
+            const a = document.createElement('a');
+            a.href = `mailto:anirbanmaiti@yahoo.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            a.target = '_top';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
 
-            try {
-                if (!currentUser || !db) {
-                    throw new Error("Database connection not ready.");
-                }
-
-                const feedbackRef = collection(db, 'artifacts', appId, 'public', 'data', 'feedback');
-                await addDoc(feedbackRef, {
-                    app: 'Compact Resume Builder',
-                    category: feedbackState.category,
-                    rating: feedbackState.rating,
-                    message: message,
-                    email: email || 'Anonymous',
-                    userId: currentUser.uid,
-                    userAgent: navigator.userAgent,
-                    submittedAt: new Date().toISOString()
-                });
-
-                document.getElementById('feedback-form-view').classList.add('hidden');
-                document.getElementById('feedback-success-view').classList.remove('hidden');
-            } catch (err) {
-                console.error("Feedback submission error:", err);
-                errorEl.innerText = "Could not send feedback right now. Please try again in a moment.";
-                errorEl.classList.remove('hidden');
-            } finally {
-                submitBtn.innerText = "Send Feedback";
-                submitBtn.disabled = false;
-            }
+            document.getElementById('feedback-form-view').classList.add('hidden');
+            document.getElementById('feedback-success-view').classList.remove('hidden');
         };
 
         // =====================================
